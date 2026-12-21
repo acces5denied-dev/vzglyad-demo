@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет сайта студии ресниц</title>
+<meta name="claude:search" content="Просмотр демо-макета сайта бьюти-студии в двух видах: компьютер и телефон. Переключатель сверху, внутри — тёмный сайт с графитовым портретом и розовой рукой, услугами с ценами и записью.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#1b1a1b;color:#f3eff1;font:300 14px/1.4 'Jost',system-ui,sans-serif;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid rgba(243,239,241,.12)}
+.bar p{margin:0;color:#a9a2a7}
+.seg{display:flex;margin-left:auto;border:1px solid rgba(243,239,241,.18)}
+.seg button{font:inherit;color:#a9a2a7;background:none;border:0;padding:9px 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#e8178a;color:#fff}
+.seg button:focus-visible{outline:2px solid #e8178a;outline-offset:2px}
+.view{flex:1;display:grid;place-items:center;overflow:hidden;position:relative}
+iframe{border:0;display:block;background:#111110}
+.desk iframe{width:100%;height:100%}
+.phone iframe{width:390px;height:844px;border-radius:38px;box-shadow:0 0 0 10px #050505,0 30px 80px rgba(0,0,0,.6);transform-origin:center;transform:scale(var(--k,1))}
+@media(max-width:760px){.bar{display:none}.phone iframe{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <p>Демо-макет сайта студии ресниц, бровей и ногтей · листайте, чтобы рука открыла глаза</p>
+  <div class="seg" role="group" aria-label="Вид">
+    <button id="v-desk" type="button" aria-pressed="true">Компьютер</button>
+    <button id="v-phone" type="button" aria-pressed="false">Телефон</button>
+  </div>
+</div>
+<div class="view desk" id="view"><iframe id="f" src="site.html" title="Макет сайта"></iframe></div>
+<script>
+{
+  const view = document.getElementById('view'), d = document.getElementById('v-desk'), p = document.getElementById('v-phone');
+  const fit = () => { const h = view.clientHeight - 48, w = view.clientWidth - 48; view.style.setProperty('--k', Math.min(1, h / 844, w / 390).toFixed(3)); };
+  const set = m => {
+    view.className = 'view ' + m; d.setAttribute('aria-pressed', m === 'desk'); p.setAttribute('aria-pressed', m === 'phone');
+    fit(); try { localStorage.setItem('mock-view', m) } catch {}
+    if (location.hash !== '#' + m) history.replaceState(null, '', '#' + m);
+  };
+  d.addEventListener('click', () => set('desk'));
+  p.addEventListener('click', () => set('phone'));
+  addEventListener('resize', fit);
+  let m = location.hash.slice(1);
+  if (m !== 'desk' && m !== 'phone') { try { m = localStorage.getItem('mock-view') } catch {} }
+  if (matchMedia('(max-width:760px)').matches) m = 'phone';
+  set(m === 'phone' ? 'phone' : 'desk');
+}
+</script>
+</body>
+</html>
